@@ -16,9 +16,9 @@ import TerminalWidget from '@/components/ui/TerminalWidget';
 import { butler } from '@/lib/butler/engine';
 
 const metrics = [
-  { value: '<1s', label: 'voice-agent response target' },
-  { value: '2M+', label: 'transactions' },
-  { value: '50+', label: 'workflow node types' },
+  { value: '8,000+', label: 'businesses on Voice AI' },
+  { value: '44%', label: 'voice p95 latency cut' },
+  { value: '2M+', label: 'monthly transactions' },
 ];
 
 export default function Hero() {
@@ -70,8 +70,8 @@ export default function Hero() {
               <span className="hero-role-word" data-word="Senior">
                 <span className="hero-role-face">Senior</span>
               </span>
-              <span className="hero-role-word" data-word="Software">
-                <span className="hero-role-face">Software</span>
+              <span className="hero-role-word" data-word="AI">
+                <span className="hero-role-face">AI</span>
               </span>
               <span
                 className="hero-role-word hero-role-word--accent"
@@ -88,9 +88,10 @@ export default function Hero() {
             transition={{ delay: 0.16, duration: 0.55 }}
             className="mt-5 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg md:text-xl"
           >
-            I build production Voice AI systems, LLM microservices, real-time
-            media backends, and distributed platforms that stay fast under live
-            customer traffic.
+            Software engineer with 5+ years across applied AI, developer tools,
+            and fintech. I design multilingual voice agents, autonomous coding
+            workflows, semantic text-to-SQL engines, and high-throughput
+            distributed systems.
           </motion.p>
 
           <motion.div
