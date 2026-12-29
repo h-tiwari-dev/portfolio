@@ -21,10 +21,10 @@ const JOBS: Job[] = ['wellness', 'kusho', 'castler'];
 
 const BEATS: Record<Job, string[]> = {
   wellness: [
-    'Right now I am a Senior AI Engineer at WellnessLiving, in Bengaluru. I started in April 2025. The work is a multi-tenant voice AI system in Python, LiveKit and LangGraph, for a rollout to about 8,000 businesses.',
+    'Right now I am a Senior AI Engineer at WellnessLiving, in Bengaluru. I started in April 2025. I architected the multi-tenant voice-agent runtime on LiveKit and LangGraph for about 8,000 businesses.',
     'I fine-tuned a Whisper-tiny end-of-turn model on 66,108 labeled pauses. On LiveKit English eot-bench it reached 1.24 seconds mean end-of-turn latency at 5 percent false interruptions. Smart Turn v3.2 was 1.38 seconds, and Silero was 1.58 seconds.',
     'I exported that model to CPU ONNX and deployed it in production as a LiveKit StreamingTurnDetector plugin. It takes about 130 milliseconds per pause on 2 x86 threads.',
-    'The voice system uses RAG for business policies and function calling for bookings. It handles 60,000 calls per month and completes 78 percent of booking requests without staff assistance.',
+    'Calls resolved the tenant, retrieved policies, and booked via typed tools with confirmation before write. Streaming STT and TTS and barge-in held latency. Failed bookings handed off with transcript and tool state. The runtime handles 60,000 calls a month, and 78 percent of booking requests completed without staff.',
     'I architected an agentic software factory on Moyai and Temporal. Agents reproduce Jira bugs, verify fixes in gVisor-isolated OpenSandbox pods on Amazon EKS, and open draft PRs with before-and-after test results.',
     'I built thin WebSocket gateways for web and in-app chat that scale independently of LLM inference. Shared Redis sessions let users reconnect to any replica, and Redis Streams keeps browser tabs in sync across replicas.',
     'I designed an MCP server for natural language queries on Redshift. An LLM selects from 237 measures across 66 dbt semantic models. A deterministic compiler applies tenant filters and aggregates before joins to avoid double counting.',
@@ -82,7 +82,7 @@ const CUES: Cue[] = [
   { id: 'mcp', phrases: ['mcp', 'text-to-sql', 'text to sql', 'redshift', 'dbt', '237'], weight: 6, topic: 'wellness', beat: 6 },
   { id: 'judge', phrases: ['llm-as-a-judge', 'judge', 'golden dataset', 'macro-f1', 'evaluation'], weight: 5, topic: 'wellness', beat: 8 },
   { id: 'latency', phrases: ['latency', 'how fast', 'fast', 'speed', 'quick', '1.24', 'false interruption'], weight: 5, topic: 'wellness', beat: 1 },
-  { id: 'rag', phrases: ['rag', 'retrieval', 'function calling', 'multi-tenant', 'multitenant', 'booking', 'bookings'], weight: 5, topic: 'wellness', beat: 3 },
+  { id: 'rag', phrases: ['rag', 'retrieval', 'typed tools', 'barge-in', 'barge in', 'multi-tenant', 'multitenant', 'booking', 'bookings', 'handoff'], weight: 5, topic: 'wellness', beat: 3 },
   { id: 'playwright', phrases: ['playwright', 'chrome extension', 'selector', 'manual qa'], weight: 6, topic: 'kusho', beat: 3 },
   { id: 'businesses', phrases: ['thousand businesses', 'fan-out', 'fan out', 'dag', 'test runner'], weight: 5, topic: 'kusho', beat: 2 },
   { id: 'compiler', phrases: ['compiler', 'execution graph', 'executable graph'], weight: 6, topic: 'kusho', beat: 1 },

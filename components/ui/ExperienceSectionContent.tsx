@@ -35,7 +35,7 @@ const experiences = [
     ],
     highlights: [
       'Fine-tuned a Whisper-tiny end-of-turn model on 66,108 labeled pauses, reaching 1.24 s mean end-of-turn latency at 5% false interruptions on LiveKit English eot-bench. Exported to CPU ONNX and deployed as a LiveKit StreamingTurnDetector plugin, about 130 ms per pause on 2 x86 threads',
-      'Designed a multi-tenant voice AI system with Python, LiveKit and LangGraph for a rollout to about 8,000 businesses. RAG for business policies and function calling for bookings. 60,000 calls per month, 78% of booking requests completed without staff assistance',
+      'Architected the multi-tenant voice-agent runtime on LiveKit and LangGraph for about 8,000 businesses. Calls resolved the tenant, retrieved policies, and booked via typed tools with confirmation before write. Streaming STT/TTS and barge-in held latency; failed bookings handed off with transcript and tool state. 60,000 calls/month; 78% of booking requests completed without staff',
       'Architected an agentic software factory on Moyai and Temporal. Agents reproduce Jira bugs, verify fixes in gVisor-isolated OpenSandbox pods on Amazon EKS, and open draft PRs with before-and-after test results',
       'Built thin WebSocket gateways for web and in-app chat that scale independently of LLM inference. Shared Redis sessions let users reconnect to any replica, and Redis Streams keeps browser tabs in sync across replicas',
       'Designed an MCP server for natural language queries on Redshift. An LLM selects from 237 measures across 66 dbt semantic models. A deterministic compiler applies tenant filters and aggregates before joins to avoid double counting',

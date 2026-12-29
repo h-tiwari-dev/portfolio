@@ -15,9 +15,9 @@ const SESSIONS: { title: string; lines: Line[] }[] = [
     lines: [
       { type: 'cmd',   text: 'run voice-agent --stack livekit' },
       { type: 'out',   text: 'connecting to LiveKit cluster...' },
-      { type: 'ok',    text: 'rag policies        loaded   ✓' },
-      { type: 'ok',    text: 'function calling    armed    ✓' },
-      { type: 'ok',    text: 'booking tools       ready    ✓' },
+      { type: 'ok',    text: 'tenant policies     loaded   ✓' },
+      { type: 'ok',    text: 'typed booking tools armed    ✓' },
+      { type: 'ok',    text: 'barge-in / handoff  ready    ✓' },
       { type: 'blank', text: '' },
       { type: 'val',   text: 'calls       60,000 / month' },
       { type: 'val',   text: 'bookings    78% without staff' },
