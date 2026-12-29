@@ -1,19 +1,16 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { butler } from '@/lib/butler/engine';
 import { motion } from 'framer-motion';
 import {
   Activity,
-  ArrowUpRight,
   Building2,
   Calendar,
+  ChevronLeft,
   ChevronRight,
-  Cpu,
-  Database,
   MapPin,
   Mic,
-  RadioTower,
 } from 'lucide-react';
 
 const experiences = [
@@ -34,13 +31,41 @@ const experiences = [
       { value: '78%', label: 'bookings without staff' },
     ],
     highlights: [
-      'Fine-tuned a Whisper-tiny end-of-turn model on 66,108 labeled pauses, reaching 1.24 s mean end-of-turn latency at 5% false interruptions on LiveKit English eot-bench. Exported to CPU ONNX and deployed as a LiveKit StreamingTurnDetector plugin, about 130 ms per pause on 2 x86 threads',
-      'Architected the multi-tenant voice-agent runtime on LiveKit and LangGraph for about 8,000 businesses. Calls resolved the tenant, retrieved policies, and booked via typed tools with confirmation before write. Streaming STT/TTS and barge-in held latency; failed bookings handed off with transcript and tool state. 60,000 calls/month; 78% of booking requests completed without staff',
-      'Architected an agentic software factory on Moyai and Temporal. Agents reproduce Jira bugs, verify fixes in gVisor-isolated OpenSandbox pods on Amazon EKS, and open draft PRs with before-and-after test results',
-      'Built thin WebSocket gateways for web and in-app chat that scale independently of LLM inference. Shared Redis sessions let users reconnect to any replica, and Redis Streams keeps browser tabs in sync across replicas',
-      'Designed an MCP server for natural language queries on Redshift. An LLM selects from 237 measures across 66 dbt semantic models. A deterministic compiler applies tenant filters and aggregates before joins to avoid double counting',
-      'Self-hosted Qwen3-ASR-1.7B with vLLM on Kubernetes GPUs, cutting transcription cost per audio minute by 25%. On 200 local test clips, p95 latency was 453 ms for Mandarin and 328 ms for Cantonese',
-      'Built an LLM-as-a-judge pipeline that scores multi-turn task completion against tool outputs. Used a human-labeled golden dataset to evaluate voice agents and validate the judge via intent macro-F1 and call outcome accuracy',
+      {
+        label: 'End-of-turn model',
+        detail:
+          'Fine-tuned a Whisper-tiny end-of-turn model on 66,108 labeled pauses, reaching 1.24 s mean end-of-turn latency at 5% false interruptions on LiveKit English eot-bench. Exported to CPU ONNX and deployed as a LiveKit StreamingTurnDetector plugin, about 130 ms per pause on 2 x86 threads',
+      },
+      {
+        label: 'Voice-agent runtime',
+        detail:
+          'Architected the multi-tenant voice-agent runtime on LiveKit and LangGraph for about 8,000 businesses. Calls resolved the tenant, retrieved policies, and booked via typed tools with confirmation before write. Streaming STT/TTS and barge-in held latency; failed bookings handed off with transcript and tool state. 60,000 calls/month; 78% of booking requests completed without staff',
+      },
+      {
+        label: 'Software factory',
+        detail:
+          'Architected an agentic software factory on Moyai and Temporal. Agents reproduce Jira bugs, verify fixes in gVisor-isolated OpenSandbox pods on Amazon EKS, and open draft PRs with before-and-after test results',
+      },
+      {
+        label: 'WebSocket gateways',
+        detail:
+          'Built thin WebSocket gateways for web and in-app chat that scale independently of LLM inference. Shared Redis sessions let users reconnect to any replica, and Redis Streams keeps browser tabs in sync across replicas',
+      },
+      {
+        label: 'MCP text-to-SQL',
+        detail:
+          'Designed an MCP server for natural language queries on Redshift. An LLM selects from 237 measures across 66 dbt semantic models. A deterministic compiler applies tenant filters and aggregates before joins to avoid double counting',
+      },
+      {
+        label: 'Qwen3-ASR',
+        detail:
+          'Self-hosted Qwen3-ASR-1.7B with vLLM on Kubernetes GPUs, cutting transcription cost per audio minute by 25%. On 200 local test clips, p95 latency was 453 ms for Mandarin and 328 ms for Cantonese',
+      },
+      {
+        label: 'LLM-as-a-judge',
+        detail:
+          'Built an LLM-as-a-judge pipeline that scores multi-turn task completion against tool outputs. Used a human-labeled golden dataset to evaluate voice agents and validate the judge via intent macro-F1 and call outcome accuracy',
+      },
     ],
     tech: ['LIVEKIT', 'LANGGRAPH', 'WHISPER', 'VLLM', 'MCP', 'TEMPORAL'],
   },
@@ -61,9 +86,21 @@ const experiences = [
       { value: '70%', label: 'less manual QA' },
     ],
     highlights: [
-      'Wrote a compiler translating Postman, OpenAPI, GraphQL, and Protobuf specs into a common execution graph for one LLM test-generation pipeline',
-      'Built a distributed API test runner for 1,000+ businesses using Redis-backed RQ workers to execute independent workflow DAG steps in parallel',
-      'Built a Chrome extension that converts browser sessions into Playwright tests with stability-ranked selectors, tripling test coverage and cutting manual QA by 70%',
+      {
+        label: 'Spec compiler',
+        detail:
+          'Wrote a compiler translating Postman, OpenAPI, GraphQL, and Protobuf specs into a common execution graph for one LLM test-generation pipeline',
+      },
+      {
+        label: 'Distributed test runner',
+        detail:
+          'Built a distributed API test runner for 1,000+ businesses using Redis-backed RQ workers to execute independent workflow DAG steps in parallel',
+      },
+      {
+        label: 'Playwright recorder',
+        detail:
+          'Built a Chrome extension that converts browser sessions into Playwright tests with stability-ranked selectors, tripling test coverage and cutting manual QA by 70%',
+      },
     ],
     tech: [
       'REDIS_RQ',
@@ -91,9 +128,21 @@ const experiences = [
       { value: '<200ms', label: 'payment latency' },
     ],
     highlights: [
-      'Built UPI/IMPS APIs processing 2M+ transactions worth over INR 50 crore monthly at sub-200 ms API latency. Replacing polling with events and resizing containers cut infrastructure costs by 35%',
-      'Prevented duplicate charges on retries with idempotency keys. Automated reconciliation across gateway responses, bank callbacks and ledger entries to recover payments left pending after timeouts',
-      'Led a zero-downtime migration of 200 GB from MongoDB to MySQL using dual writes and Airflow reconciliation. Queries ran 40% faster and infrastructure costs fell 25%',
+      {
+        label: 'UPI/IMPS APIs',
+        detail:
+          'Built UPI/IMPS APIs processing 2M+ transactions worth over INR 50 crore monthly at sub-200 ms API latency. Replacing polling with events and resizing containers cut infrastructure costs by 35%',
+      },
+      {
+        label: 'Idempotent retries',
+        detail:
+          'Prevented duplicate charges on retries with idempotency keys. Automated reconciliation across gateway responses, bank callbacks and ledger entries to recover payments left pending after timeouts',
+      },
+      {
+        label: 'MongoDB to MySQL',
+        detail:
+          'Led a zero-downtime migration of 200 GB from MongoDB to MySQL using dual writes and Airflow reconciliation. Queries ran 40% faster and infrastructure costs fell 25%',
+      },
     ],
     tech: ['UPI', 'IMPS', 'MYSQL', 'MONGODB', 'AIRFLOW', 'REDIS'],
   },
@@ -141,6 +190,13 @@ export default function ExperienceSectionContent({
   const activeExperience = experiences[activeIndex];
   const currentColors =
     colorConfig[activeExperience.color as keyof typeof colorConfig];
+  const [selectedHighlight, setSelectedHighlight] = useState(0);
+
+  useEffect(() => {
+    setSelectedHighlight(0);
+  }, [activeIndex]);
+
+  const activeHighlight = activeExperience.highlights[selectedHighlight];
 
   return (
     <div className="relative h-full w-full overflow-hidden">
@@ -152,8 +208,8 @@ export default function ExperienceSectionContent({
       />
       <div className="absolute inset-0 z-[1] bg-gradient-to-t from-background via-background/30 to-background/80 pointer-events-none" />
 
-      <div className="relative z-20 flex h-full flex-col px-4 pb-24 pt-5 sm:px-6 sm:pb-20 md:px-10 md:py-9">
-        <div className="mb-5 flex items-start justify-between gap-4 md:mb-8">
+      <div className="relative z-20 flex h-full flex-col px-4 pb-20 pt-4 sm:px-6 sm:pb-20 md:px-10 md:py-9">
+        <div className="mb-3 flex items-start justify-between gap-4 md:mb-5">
           <motion.div
             initial={{ opacity: 0, y: -14 }}
             animate={{ opacity: 1, y: 0 }}
@@ -195,7 +251,7 @@ export default function ExperienceSectionContent({
           </div>
         </div>
 
-        <div className="grid min-h-0 flex-1 gap-4 md:grid-cols-[220px_minmax(0,1fr)] lg:grid-cols-[240px_minmax(0,1fr)_280px]">
+        <div className="grid min-h-0 flex-1 gap-4 md:grid-cols-[200px_minmax(0,1fr)]">
           <nav className="hidden md:block">
             <div className="relative h-full border-l border-neutral-800 pl-5">
               <div
@@ -253,9 +309,9 @@ export default function ExperienceSectionContent({
             initial={{ opacity: 0, y: 18, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: 0.35 }}
-            className={`min-h-0 border bg-neutral-950/82 p-4 backdrop-blur-sm sm:p-5 md:p-7 ${currentColors.border} ${currentColors.glow}`}
+            className={`flex min-h-0 flex-col overflow-hidden border bg-neutral-950/82 p-4 backdrop-blur-sm sm:p-5 ${currentColors.border} ${currentColors.glow}`}
           >
-            <div className="mb-5 flex flex-wrap items-center gap-2">
+            <div className="mb-2 hidden shrink-0 flex-wrap items-center gap-2 md:mb-3 md:flex">
               {activeExperience.isActive && (
                 <span className="inline-flex items-center gap-2 border border-green-900 bg-green-950/80 px-2.5 py-1 font-mono text-[10px] text-green-300">
                   <span className="h-1.5 w-1.5 rounded-full bg-green-400 animate-pulse" />
@@ -270,18 +326,18 @@ export default function ExperienceSectionContent({
               </span>
             </div>
 
-            <h3 className="max-w-3xl text-2xl font-black leading-tight text-white sm:text-3xl md:text-5xl">
+            <h3 className="max-w-3xl shrink-0 text-xl font-black leading-tight text-white sm:text-3xl">
               {activeExperience.role}
             </h3>
 
-            <div className="mt-4 flex flex-wrap items-center gap-3">
+            <div className="mt-2 flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1">
               <span
-                className={`inline-flex items-center gap-2 font-mono text-base font-bold sm:text-lg ${currentColors.text}`}
+                className={`inline-flex items-center gap-2 font-mono text-sm font-bold sm:text-lg ${currentColors.text}`}
               >
                 <Building2 size={17} />
                 {activeExperience.company}
               </span>
-              <span className="inline-flex items-center gap-2 font-mono text-xs text-slate-400">
+              <span className="hidden items-center gap-2 font-mono text-xs text-slate-400 sm:inline-flex">
                 <MapPin size={14} />
                 {activeExperience.location}
               </span>
@@ -291,47 +347,99 @@ export default function ExperienceSectionContent({
               </span>
             </div>
 
-            <p className="mt-5 max-w-3xl text-sm leading-relaxed text-slate-300 sm:text-base">
+            <p className="mt-2 hidden max-w-4xl shrink-0 text-sm leading-relaxed text-slate-400 md:block">
               {activeExperience.summary}
             </p>
 
-            <div className="mt-6 grid gap-3 sm:grid-cols-3">
+            <div className="mt-2 flex shrink-0 flex-wrap gap-x-4 gap-y-1 md:mt-3 md:gap-x-5">
               {activeExperience.impact.map((item) => (
-                <div
-                  key={item.value}
-                  className="border border-neutral-800 bg-black/30 p-3"
-                >
-                  <div className={`text-2xl font-black ${currentColors.text}`}>
+                <div key={item.value} className="flex items-baseline gap-1.5 md:gap-2">
+                  <span className={`text-base font-black md:text-lg ${currentColors.text}`}>
                     {item.value}
-                  </div>
-                  <div className="mt-1 text-[11px] leading-snug text-slate-500">
-                    {item.label}
-                  </div>
+                  </span>
+                  <span className="hidden text-[11px] text-slate-500 sm:inline">{item.label}</span>
                 </div>
               ))}
             </div>
 
-            <div className="mt-6 grid gap-3 md:grid-cols-2">
-              {activeExperience.highlights.map((point, index) => (
-                <motion.div
-                  key={point}
-                  initial={{ opacity: 0, x: -10 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: index * 0.04, duration: 0.25 }}
-                  className={`items-start gap-2 text-sm leading-relaxed text-slate-300 ${
-                    index > 3 ? 'hidden md:flex' : 'flex'
-                  }`}
+            <div className="mt-2 flex min-h-0 flex-1 flex-col gap-2 overflow-hidden md:mt-3 md:grid md:grid-cols-[minmax(168px,220px)_minmax(0,1fr)] md:gap-3">
+              <div className="flex shrink-0 items-center justify-between gap-2 md:hidden">
+                <button
+                  type="button"
+                  aria-label="Previous highlight"
+                  onClick={() =>
+                    setSelectedHighlight(
+                      (selectedHighlight + activeExperience.highlights.length - 1) %
+                        activeExperience.highlights.length
+                    )
+                  }
+                  className="border border-neutral-800 p-1.5 text-slate-300"
                 >
-                  <ChevronRight
-                    size={15}
-                    className={`mt-0.5 shrink-0 ${currentColors.text}`}
-                  />
-                  <span>{point}</span>
-                </motion.div>
-              ))}
+                  <ChevronLeft size={16} />
+                </button>
+                <div className="min-w-0 text-center">
+                  <div className="truncate text-sm font-medium text-white">
+                    {activeHighlight.label}
+                  </div>
+                  <div className="font-mono text-[10px] text-slate-500">
+                    {selectedHighlight + 1} / {activeExperience.highlights.length}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  aria-label="Next highlight"
+                  onClick={() =>
+                    setSelectedHighlight(
+                      (selectedHighlight + 1) % activeExperience.highlights.length
+                    )
+                  }
+                  className="border border-neutral-800 p-1.5 text-slate-300"
+                >
+                  <ChevronRight size={16} />
+                </button>
+              </div>
+
+              <div className="hidden shrink-0 flex-wrap content-start gap-1 md:flex md:flex-col md:flex-nowrap">
+                {activeExperience.highlights.map((point, index) => {
+                  const selected = selectedHighlight === index;
+                  return (
+                    <button
+                      key={point.label}
+                      type="button"
+                      onClick={() => setSelectedHighlight(index)}
+                      className={`border px-2 py-1 text-left text-[11px] transition-colors md:w-full md:px-2.5 md:py-1.5 md:text-sm ${
+                        selected
+                          ? `${currentColors.border} bg-black/40 text-white`
+                          : 'border-neutral-800/80 bg-black/15 text-slate-400 hover:border-neutral-700 hover:text-slate-200'
+                      }`}
+                    >
+                      <span className="flex items-center gap-1.5">
+                        <ChevronRight
+                          size={13}
+                          className={`hidden shrink-0 md:block ${
+                            selected ? currentColors.text : 'text-slate-600'
+                          }`}
+                        />
+                        {point.label}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="min-h-0 flex-1 overflow-hidden border border-neutral-800/80 bg-black/25 p-2.5 md:p-4">
+                <div
+                  className={`hidden font-mono text-[10px] uppercase tracking-[0.18em] md:block ${currentColors.text}`}
+                >
+                  {activeHighlight.label}
+                </div>
+                <p className="text-[11px] leading-snug text-slate-300 md:mt-2 md:text-sm md:leading-relaxed">
+                  {activeHighlight.detail}
+                </p>
+              </div>
             </div>
 
-            <div className="mt-6 flex flex-wrap gap-2">
+            <div className="mt-2 hidden shrink-0 flex-wrap gap-1.5 md:mt-3 md:flex md:gap-2">
               {activeExperience.tech.map((tech) => (
                 <span
                   key={tech}
@@ -342,43 +450,9 @@ export default function ExperienceSectionContent({
               ))}
             </div>
           </motion.section>
-
-          <aside className="hidden lg:flex lg:flex-col lg:gap-3">
-            <div className="border border-neutral-800 bg-neutral-950/70 p-4">
-              <div className="mb-4 flex items-center justify-between">
-                <RadioTower size={18} className={currentColors.text} />
-                <ArrowUpRight size={16} className="text-slate-600" />
-              </div>
-              <div className="text-sm font-semibold text-white">
-                Platform Focus
-              </div>
-              <div className="mt-2 text-xs leading-relaxed text-slate-500">
-                Distributed systems, developer velocity, and production
-                reliability.
-              </div>
-            </div>
-            <div className="border border-neutral-800 bg-neutral-950/70 p-4">
-              <Cpu size={18} className={currentColors.text} />
-              <div className="mt-4 text-sm font-semibold text-white">
-                System Shape
-              </div>
-              <div className="mt-2 text-xs leading-relaxed text-slate-500">
-                Event streams, state machines, automation, and observability.
-              </div>
-            </div>
-            <div className="border border-neutral-800 bg-neutral-950/70 p-4">
-              <Database size={18} className={currentColors.text} />
-              <div className="mt-4 text-sm font-semibold text-white">
-                Data Layer
-              </div>
-              <div className="mt-2 text-xs leading-relaxed text-slate-500">
-                Warehouses, vectors, queues, migrations, and semantic models.
-              </div>
-            </div>
-          </aside>
         </div>
 
-        <div className="absolute bottom-24 left-1/2 z-20 flex -translate-x-1/2 gap-4 md:hidden">
+        <div className="absolute bottom-[4.25rem] left-1/2 z-20 flex -translate-x-1/2 gap-4 md:hidden">
           {experiences.map((exp, index) => {
             const colors = colorConfig[exp.color as keyof typeof colorConfig];
             return (
