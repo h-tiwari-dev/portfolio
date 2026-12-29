@@ -75,8 +75,8 @@ const STATUS_SESSIONS = [
     lines: [
       { type: 'cmd'   as const, text: 'whoami' },
       { type: 'val'   as const, text: 'name        Harsh Tiwari' },
-      { type: 'val'   as const, text: 'role        Senior Software Engineer' },
-      { type: 'val'   as const, text: 'exp         4+ years production' },
+      { type: 'val'   as const, text: 'role        Senior AI Engineer' },
+      { type: 'val'   as const, text: 'exp         5+ years production' },
       { type: 'blank' as const, text: '' },
       { type: 'ok'    as const, text: 'status      open to work         ✓' },
     ],
@@ -147,7 +147,7 @@ export default function Socials() {
               <span className="text-rose-400">Something.</span>
             </h2>
             <p className="mt-2.5 text-sm text-slate-400">
-              Senior Software Engineer · Bengaluru, India
+              Senior AI Engineer · Bengaluru, India
             </p>
           </motion.div>
 
@@ -221,7 +221,7 @@ export default function Socials() {
                     <span className="button-3d__label block text-sm font-semibold">
                       Download Resume
                     </span>
-                    <span className="text-[10px] text-slate-500">PDF · Updated Jun 2025</span>
+                    <span className="text-[10px] text-slate-500">PDF · Updated Dec 2026</span>
                   </div>
                 </div>
                 <ArrowRight size={14} className="button-3d__trailing" />

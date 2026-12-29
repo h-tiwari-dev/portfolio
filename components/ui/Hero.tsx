@@ -16,9 +16,9 @@ import TerminalWidget from '@/components/ui/TerminalWidget';
 import { butler } from '@/lib/butler/engine';
 
 const metrics = [
-  { value: '8,000+', label: 'businesses on Voice AI' },
-  { value: '44%', label: 'voice p95 latency cut' },
-  { value: '2M+', label: 'monthly transactions' },
+  { value: '8,000', label: 'businesses on Voice AI' },
+  { value: '60,000', label: 'voice calls / month' },
+  { value: '2M+', label: 'monthly payments' },
 ];
 
 export default function Hero() {
@@ -89,9 +89,9 @@ export default function Hero() {
             className="mt-5 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg md:text-xl"
           >
             Software engineer with 5+ years across applied AI, developer tools,
-            and fintech. I design multilingual voice agents, autonomous coding
-            workflows, semantic text-to-SQL engines, and high-throughput
-            distributed systems.
+            and fintech. Designed multilingual voice agents, automated coding
+            workflows and a semantic text-to-SQL engine. Built APIs processing
+            2M+ payments a month.
           </motion.p>
 
           <motion.div

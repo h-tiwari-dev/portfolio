@@ -19,11 +19,11 @@ check('wellness voice', /voice/i.test(wellness.text));
 check('wellness year', wellness.text.includes('2025'));
 check('wellness no kusho', !wellness.text.includes('Kusho'));
 
-const qwen = answer('Tell me about the Chinese voice agent and Qwen');
-check('qwen', qwen.text.includes('Qwen3') && qwen.text.includes('LiveKit') && qwen.text.includes('Gemini'), qwen.text);
+const qwen = answer('Tell me about Qwen ASR');
+check('qwen', qwen.text.includes('Qwen3') && qwen.text.includes('vLLM') && qwen.text.includes('Mandarin'), qwen.text);
 
 const latency = answer('How do you think about latency?');
-check('latency', latency.text.includes('under a second') && latency.text.includes('five stages'), latency.text);
+check('latency', latency.text.includes('1.24 seconds') && latency.text.includes('Whisper-tiny'), latency.text);
 
 const kusho = answer('What did you do at Kusho?');
 check('kusho', kusho.text.includes('Kusho') && kusho.text.includes('2023'), kusho.text);
@@ -59,8 +59,8 @@ check('before kusho', before.text.includes('Kusho'), before.text);
 const compare = answer('Compare WellnessLiving and Castler');
 check('compare', compare.text.includes('WellnessLiving') && compare.text.includes('Castler') && compare.text.includes('Kusho'), compare.text);
 
-const oauth = answer('How did you use OAuth?');
-check('oauth', oauth.text.includes('PKCE') && oauth.text.includes('WebSocket'), oauth.text);
+const whisper = answer('Tell me about Whisper turn detection');
+check('whisper', whisper.text.includes('Whisper-tiny') && whisper.text.includes('66,108'), whisper.text);
 
 const beforeKusho = answer('what came before kusho?');
 check('before kusho is castler', beforeKusho.text.includes('Castler') && !beforeKusho.text.includes('Kusho'), beforeKusho.text);
@@ -75,11 +75,11 @@ const redisAtCastler = answer('how did you use redis at castler');
 check('redis stays on castler', redisAtCastler.text.includes('Castler') && !redisAtCastler.text.includes('RQ'), redisAtCastler.text);
 
 let authMemory = initialMemory();
-const pkce = reply('pkce', authMemory);
-authMemory = pkce.memory;
-const afterPkce = reply('before that', authMemory);
-check('pkce is castler', pkce.text.includes('PKCE') && pkce.text.includes('Castler'), pkce.text);
-check('before pkce is not kusho', !afterPkce.text.includes('Kusho'), afterPkce.text);
+const idempotency = reply('idempotency', authMemory);
+authMemory = idempotency.memory;
+const afterIdempotency = reply('before that', authMemory);
+check('idempotency is castler', idempotency.text.includes('idempotency') && idempotency.text.includes('retry'), idempotency.text);
+check('before idempotency is not kusho', !afterIdempotency.text.includes('Kusho'), afterIdempotency.text);
 
 check('no team fiction', !/team of \d+/i.test([wellness, kusho, castler, migration].map((item) => item.text).join(' ')));
 

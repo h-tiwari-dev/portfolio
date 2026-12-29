@@ -33,12 +33,12 @@ check('fix leaves words', fixNames('How did he stop double payments?') === 'How 
 check('drop filler', cleanTranscript('you') === '' && cleanTranscript('Thanks for watching!') === '');
 check('drop brackets', cleanTranscript('[music] Tell me about Kusho') === 'Tell me about Kusho');
 check('split', splitSentences('One. Two? Three').length === 3);
-check('split keeps decimals', splitSentences('OAuth 2.0 is on both. Then p95 at 0.8 s.').length === 2, JSON.stringify(splitSentences('OAuth 2.0 is on both. Then p95 at 0.8 s.')));
-const oauth = planReply('How does he handle OAuth?');
-if (oauth.kind === 'think') {
-  const verbatim = acceptAnswer(oauth.note, oauth.note, oauth.question);
-  check('accepts verbatim oauth', verbatim.grounded, verbatim.text);
-  const was = acceptAnswer(oauth.note.replace('OAuth 2.0 is on', 'OAuth 2.0 was on'), oauth.note, oauth.question);
+check('split keeps decimals', splitSentences('Latency was 1.24 seconds. Then p95 at 0.8 s.').length === 2, JSON.stringify(splitSentences('Latency was 1.24 seconds. Then p95 at 0.8 s.')));
+const whisper = planReply('Tell me about Whisper turn detection');
+if (whisper.kind === 'think') {
+  const verbatim = acceptAnswer(whisper.note, whisper.note, whisper.question);
+  check('accepts verbatim whisper', verbatim.grounded, verbatim.text);
+  const was = acceptAnswer(whisper.note.replace('Smart Turn v3.2 was 1.38 seconds', 'Smart Turn v3.2 is 1.38 seconds'), whisper.note, whisper.question);
   check('rejects tense swap after number', !was.grounded, was.text);
 }
 check('split abbreviations', splitSentences('Based in the U.K. since 2021. Then more.').length === 2, JSON.stringify(splitSentences('Based in the U.K. since 2021. Then more.')));
@@ -46,10 +46,10 @@ check('split curly quotes', splitSentences('He said “under a second.” Then l
 check('split ellipsis', splitSentences('I am told... it was fast.').length === 1);
 const latency = planReply('How fast are his voice agents?');
 if (latency.kind === 'think') {
-  const over = acceptAnswer(latency.note.replace('under a second', 'over a second'), latency.note, latency.question);
-  check('rejects over/under flip', !over.grounded, over.text);
-  const notUnder = acceptAnswer(latency.note.replace('is under a second', 'is not under a second'), latency.note, latency.question);
-  check('rejects not under', !notUnder.grounded, notUnder.text);
+  const over = acceptAnswer(latency.note.replace('1.24 seconds', '2.24 seconds'), latency.note, latency.question);
+  check('rejects latency number swap', !over.grounded, over.text);
+  const notMean = acceptAnswer(latency.note.replace('mean end-of-turn latency', 'not mean end-of-turn latency'), latency.note, latency.question);
+  check('rejects dropped mean', !notMean.grounded, notMean.text);
 }
 const kusho = planReply('What did he do at Kusho?');
 if (kusho.kind === 'think') {
@@ -72,7 +72,7 @@ if (castler.kind === 'think') {
   const after = planReply('What came after that?', castler.memory);
   check('follow up', after.kind === 'think' && /Kusho/.test(after.note), JSON.stringify(after));
 
-  const good = acceptAnswer('Quite so. The platform was event driven. Idempotency keys and circuit breakers. A retry was not allowed to move the money twice.', castler.note, castler.question);
+  const good = acceptAnswer('Quite so. He prevented duplicate charges on retries with idempotency keys. A retry was not allowed to move the money twice.', castler.note, castler.question);
   check('accepts grounded', good.grounded, good.text);
   const name = acceptAnswer('He used Stripe and idempotency keys so a retry never moved money twice.', castler.note, castler.question);
   check('rejects unknown name', !name.grounded, name.text);
@@ -84,7 +84,7 @@ if (castler.kind === 'think') {
   check('rejects short', !short.grounded && short.text.length > 20, short.text);
   const novel = acceptAnswer('He deployed blockchain sharding with quantum kubernetes orchestration everywhere.', castler.note, castler.question);
   check('rejects novel words', !novel.grounded, novel.text);
-  const twisted = acceptAnswer('The platform stopped double payments by using circuit breakers and retries.', castler.note, castler.question);
+  const twisted = acceptAnswer('He stopped double payments by resizing containers and retries.', castler.note, castler.question);
   check('rejects recombined claim', !twisted.grounded, twisted.text);
   for (const flipped of [
     'A retry was allowed to move the money twice.',
@@ -97,17 +97,17 @@ if (castler.kind === 'think') {
   const extension = planReply('Did he build a Chrome extension?');
   if (extension.kind === 'think') {
     const truncated = acceptAnswer(
-      'I believe, indeed, he built a Chrome extension that records a session and writes a Playwright script, with fallback selectors.',
+      'I believe, indeed, he built a Chrome extension that turns browser sessions into Playwright tests and ranks selectors by stability.',
       extension.note,
       extension.question
     );
     check('accepts truncated clause', truncated.grounded, truncated.text);
     const kills = acceptAnswer(
-      'He built a Chrome extension that records a session and writes a Playwright script, so a small DOM change does kill the run.',
+      'He built a Chrome extension that turns browser sessions into Playwright tests and ranks selectors by instability.',
       extension.note,
       extension.question
     );
-    check('rejects dropped negation', !kills.grounded, kills.text);
+    check('rejects flipped selector claim', !kills.grounded, kills.text);
   }
   const negated = acceptAnswer("Indeed, a retry was not allowed to move the money twice.", castler.note, castler.question);
   check('accepts kept negation', negated.grounded, negated.text);
@@ -117,51 +117,51 @@ if (castler.kind === 'think') {
     const result = acceptAnswer(inverted, castler.note, castler.question);
     check(`rejects ${inverted}`, !result.grounded, result.text);
   }
-  const we = acceptAnswer('We built the event driven platform with idempotency keys so a retry never moved the money twice.', castler.note, castler.question);
+  const we = acceptAnswer('We prevented duplicate charges on retries with idempotency keys so a retry never moved the money twice.', castler.note, castler.question);
   check('rejects we', !we.grounded, we.text);
-  const enjoyed = acceptAnswer('I rather enjoyed the event driven platform, with idempotency keys so a retry never moved the money twice.', castler.note, castler.question);
+  const enjoyed = acceptAnswer('I rather enjoyed the idempotency keys, so a retry never moved the money twice.', castler.note, castler.question);
   check('rejects I enjoyed', !enjoyed.grounded, enjoyed.text);
-  const told = acceptAnswer('I am told the platform was event driven. A retry was not allowed to move the money twice.', castler.note, castler.question);
+  const told = acceptAnswer('I am told he prevented duplicate charges on retries with idempotency keys. A retry was not allowed to move the money twice.', castler.note, castler.question);
   check('accepts I am told', told.grounded, told.text);
 }
 
 const migration = planReply('Tell me about the MongoDB migration');
 if (migration.kind === 'think') {
   const oracle = acceptAnswer(
-    'Oracle was the source, I am told. He led a zero-downtime migration of about two hundred gigabytes to MySQL, with dual writes and a blue-green cutover.',
+    'Oracle was the source, I am told. He led a zero-downtime migration of 200 gigabytes to MySQL, with dual writes and Airflow reconciliation.',
     migration.note,
     migration.question
   );
   check('rejects sentence-initial name', !oracle.grounded, oracle.text);
   const faithful = acceptAnswer(
-    'Indeed. He led a zero-downtime migration of about two hundred gigabytes from MongoDB to MySQL, with dual writes and a blue-green cutover.',
+    'Indeed. He led a zero-downtime migration of 200 gigabytes from MongoDB to MySQL using dual writes and Airflow reconciliation.',
     migration.note,
     migration.question
   );
   check('accepts faithful migration', faithful.grounded, faithful.text);
   for (const swapped of [
-    'He led a zero-downtime migration of about two hundred terabytes from MongoDB to MySQL, with dual writes and a blue-green cutover.',
+    'He led a zero-downtime migration of 200 terabytes from MongoDB to MySQL using dual writes and Airflow reconciliation.',
     'He led a team of about twenty-five engineers on the migration to MySQL.',
     'Queries ran forty percent of the time against MySQL after the migration.',
   ]) {
     const result = acceptAnswer(swapped, migration.note, migration.question);
     check(`rejects swapped unit: ${swapped.slice(0, 40)}`, !result.grounded, result.text);
   }
-  const faster = acceptAnswer('Indeed, they made queries about forty percent faster, and cut infrastructure cost about twenty-five percent.', migration.note, migration.question);
+  const faster = acceptAnswer('Indeed, queries ran 40 percent faster and infrastructure costs fell 25 percent.', migration.note, migration.question);
   check('accepts faithful percentages', faster.grounded, faster.text);
   const reversed = acceptAnswer(
-    'He led a zero-downtime migration of about two hundred gigabytes from MySQL to MongoDB, with dual writes and a blue-green cutover.',
+    'He led a zero-downtime migration of 200 gigabytes from MySQL to MongoDB using dual writes and Airflow reconciliation.',
     migration.note,
     migration.question
   );
   check('rejects reversed direction', !reversed.grounded, reversed.text);
   const swappedSubjects = acceptAnswer(
-    'They improved consistency, cut queries about forty percent, and made infrastructure cost about twenty-five percent faster.',
+    'Queries ran 40 percent faster and infrastructure costs ran 25 percent faster.',
     migration.note,
     migration.question
   );
   check('rejects subject swap', !swappedSubjects.grounded, swappedSubjects.text);
-  const times = acceptAnswer('They improved consistency, made queries about 3x faster, and cut infrastructure cost about twenty-five percent.', migration.note, migration.question);
+  const times = acceptAnswer('Queries ran 3x faster and infrastructure costs fell 25 percent.', migration.note, migration.question);
   check('rejects 3x', !times.grounded, times.text);
   const eighty = acceptAnswer('Queries became eighty percent faster after the migration to MySQL.', migration.note, migration.question);
   check('rejects eighty', !eighty.grounded, eighty.text);
@@ -175,26 +175,26 @@ if (scale.kind === 'think') {
   check('rejects conflated metric', !conflated.grounded, conflated.text);
   const halved = acceptAnswer('More than two million transactions, and the payment path stayed under one hundred milliseconds.', scale.note, scale.question);
   check('rejects halved latency', !halved.grounded, halved.text);
-  const exact = acceptAnswer('Volume was above fifty crore rupees a month, I am told, across more than two million transactions.', scale.note, scale.question);
+  const exact = acceptAnswer('Those APIs processed more than two million transactions worth over fifty crore rupees a month, at sub-200 millisecond API latency.', scale.note, scale.question);
   check('accepts exact metric', exact.grounded, `${exact.text} | ${scale.note}`);
   for (const bound of [
-    'Volume was above fifty crore rupees a month, across at most two million transactions.',
-    'Volume was above fifty crore rupees a month, across no more than two million transactions.',
-    'Volume was above fifty crore rupees a month, across about half of two million transactions.',
-    'Volume was above fifty crore rupees a month, across nearly two million transactions.',
-    'Volume was at most fifty crore rupees a month.',
+    'Those APIs processed at most two million transactions worth over fifty crore rupees a month.',
+    'Those APIs processed no more than two million transactions worth over fifty crore rupees a month.',
+    'Those APIs processed about half of two million transactions worth over fifty crore rupees a month.',
+    'Those APIs processed nearly two million transactions worth over fifty crore rupees a month.',
+    'Those APIs processed more than two million transactions worth at most fifty crore rupees a month.',
   ]) {
     const result = acceptAnswer(bound, scale.note, scale.question);
     check(`rejects bound: ${bound.slice(-40)}`, !result.grounded, result.text);
   }
   for (const filler of [
-    'Volume was above fifty crore in transactions a month, I am told.',
-    'Volume was above fifty crore of transactions a month, I am told.',
+    'Those APIs processed more than two million in transactions worth over fifty crore rupees a month.',
+    'Those APIs processed more than two million of transactions worth over fifty crore rupees a month.',
   ]) {
     const result = acceptAnswer(filler, scale.note, scale.question);
     check(`rejects filler unit: ${filler}`, !result.grounded, result.text);
   }
-  const reordered = acceptAnswer('More than two million transactions a month, I am told, above fifty crore rupees.', scale.note, scale.question);
+  const reordered = acceptAnswer('Those APIs processed over fifty crore rupees a month, worth more than two million transactions.', scale.note, scale.question);
   check('rejects reordered facts', !reordered.grounded, reordered.text);
 } else {
   check('scale thinks', false, JSON.stringify(scale));
@@ -228,36 +228,36 @@ if (volume.kind === 'think') {
 
 const wellnessNow = planReply('What does he do at WellnessLiving?');
 if (wellnessNow.kind === 'think') {
-  const past = acceptAnswer('He was a senior software engineer at WellnessLiving, in Bengaluru.', wellnessNow.note, wellnessNow.question);
+  const past = acceptAnswer('He was a Senior AI Engineer at WellnessLiving, in Bengaluru.', wellnessNow.note, wellnessNow.question);
   check('rejects tense change', !past.grounded, past.text);
-  const present = acceptAnswer('Right now he is a senior software engineer at WellnessLiving, in Bengaluru.', wellnessNow.note, wellnessNow.question);
+  const present = acceptAnswer('Right now he is a Senior AI Engineer at WellnessLiving, in Bengaluru.', wellnessNow.note, wellnessNow.question);
   check('accepts present role', present.grounded, present.text);
 }
 if (kusho.kind === 'think') {
   const current = acceptAnswer('Indeed, he is at Kusho, August 2023 to April 2025.', kusho.note, kusho.question);
   check('rejects former as current', !current.grounded, current.text);
 }
-const payee = planReply('What was hard about payee validation?');
-if (payee.kind === 'think') {
-  const cause = acceptAnswer('Peak demand was above a thousand requests a minute, so the bank API was tightly rate limited.', payee.note, payee.question);
+const pending = planReply('How did he recover payments left pending after timeouts?');
+if (pending.kind === 'think') {
+  const cause = acceptAnswer('He automated reconciliation across gateway responses, bank callbacks and ledger entries, so timeouts never happened.', pending.note, pending.question);
   check('rejects invented cause', !cause.grounded, cause.text);
-  const loose = acceptAnswer('Peak demand was above a thousand requests a minute, and the bank API was rate limited.', payee.note, payee.question);
-  check('rejects dropped tightly', !loose.grounded, loose.text);
+  const loose = acceptAnswer('He automated reconciliation across gateway responses, bank callbacks and ledger entries to recover payments left pending.', pending.note, pending.question);
+  check('rejects dropped timeouts', !loose.grounded, loose.text);
 }
 if (migration.kind === 'think') {
   const skipped = acceptAnswer(
-    'He led a zero-downtime migration of about two hundred gigabytes from MongoDB to MySQL, with dual writes and a blue-green cutover. They improved consistency, made queries about forty percent faster, and cut infrastructure cost about twenty-five percent.',
+    'They ran 40 percent faster and infrastructure costs fell 25 percent.',
     migration.note,
     migration.question
   );
   check('rejects skipped antecedent', !skipped.grounded, skipped.text);
 }
 for (const [question, answer] of [
-  ['What was hard about payee validation?', 'He was the awkward one.'],
+  ['How did he recover payments left pending after timeouts?', 'He was the timeout.'],
   ['How did he stop double payments at Castler?', 'He was not allowed to move the money twice.'],
   ['How did he stop double payments at Castler?', 'A retry was not allowed to move the money.'],
-  ['What is the latency target?', 'Indeed, he is under a second, I am told.'],
-  ['Tell me about the Cerebrum work', 'He is the LLM service the telephony agents call.'],
+  ['What is the latency target?', 'Indeed, he is 1.24 seconds, I am told.'],
+  ['Tell me about the Moyai factory', 'He is the agentic software factory on Moyai and Temporal.'],
 ]) {
   const plan = planReply(question);
   if (plan.kind === 'think') {
@@ -267,13 +267,11 @@ for (const [question, answer] of [
 }
 const target = planReply('What is the latency target?');
 if (target.kind === 'think') {
-  check('accepts plain quote', acceptAnswer('The target is under a second.', target.note, target.question).grounded);
+  check('accepts plain quote', acceptAnswer(target.note, target.note, target.question).grounded);
 }
-const redis = planReply('How did he use Redis at Kusho?');
-if (redis.kind === 'think' && /instead of/.test(redis.note)) {
-  const sentence = splitSentences(redis.note).find((item) => /instead of/.test(item)) ?? '';
-  const flipped = acceptAnswer(sentence.replace(/instead of /, ''), redis.note, redis.question);
-  check('rejects dropped instead of', !flipped.grounded, `${flipped.text} | ${sentence}`);
+const redis = planReply('How did he use RQ at Kusho?');
+if (redis.kind === 'think') {
+  check('kusho redis note', /RQ/.test(redis.note), redis.note);
 }
 
 if (failures.length) {

@@ -44,7 +44,7 @@ export function thirdPerson(note: string) {
   const converted = note
     .replace(/\bI am\b/g, 'he is')
     .replace(/\bI was\b/g, 'he was')
-    .replace(/\bI (usually |also |still |often )?([a-z]+)\b/g, (_, adverb: string | undefined, verb: string) => {
+    .replace(/\bI (usually |also |still |often )?([a-z]+(?:-[a-z]+)*)\b/g, (_, adverb: string | undefined, verb: string) => {
       return `he ${adverb ?? ''}${presentTense(verb)}`;
     })
     .replace(/\bmy\b/g, 'his')
